@@ -1,0 +1,22 @@
+{
+  "name": "퇴직 D-Day",
+  "short_name": "D-Day",
+  "description": "은퇴/퇴직일까지 남은 날을 감성적으로 보여주는 PWA",
+  "lang": "ko",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0b14",
+  "theme_color": "#6c8bff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

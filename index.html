@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>퇴직 D-Day</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#6c8bff" />
+<style>
+:root {
+  --bg1:#0a0b14; --bg2:#121428; --text:#eef1f7; --muted:#a7afc2;
+  --accent:#6c8bff; --accent2:#f38bdc;
+  --card:rgba(255,255,255,.06); --border:rgba(255,255,255,.12);
+}
+[data-theme="navy"] { --accent:#6c8bff; --accent2:#89b2ff; --bg1:#080a18; --bg2:#0f1330; }
+[data-theme="blossom"] { --accent:#ff7cc8; --accent2:#ffd1f2; --bg1:#1a0e1a; --bg2:#2a122a; }
+[data-theme="sunset"] { --accent:#ff9966; --accent2:#ffd56e; --bg1:#140f0a; --bg2:#1f1710; }
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; color:var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  background: radial-gradient(1200px 800px at 70% -10%, var(--accent) 0%, transparent 60%),
+              radial-gradient(1000px 700px at -10% 110%, var(--accent2) 0%, transparent 55%),
+              linear-gradient(160deg, var(--bg1), var(--bg2));
+  display:grid; place-items:center; padding:24px;
+}
+.glass{
+  width:100%; max-width:680px;
+  background: rgba(255,255,255,.08);
+  border:1px solid var(--border);
+  border-radius:28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter: blur(6px);
+  padding:22px;
+}
+.top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.title{margin:0; font-size: clamp(22px, 4.6vw, 30px); font-weight:900; letter-spacing:-0.4px;}
+.chip{font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid var(--border);}
+.sub{margin:6px 0 16px; color:var(--muted); font-size:14px;}
+.big {
+  text-align:center; margin:10px 0 8px;
+  font-weight: 1000; letter-spacing: -1.4px;
+  font-size: clamp(44px, 16vw, 84px);
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text; background-clip:text; color: transparent;
+}
+.grid{
+  display:grid; gap:12px; grid-template-columns: repeat(4, 1fr);
+}
+.unit{
+  background: rgba(255,255,255,.08);
+  border:1px solid var(--border); border-radius:20px; padding:14px 10px; text-align:center;
+}
+.num{ font-size: clamp(26px, 8vw, 44px); font-weight:900; }
+.lbl{ font-size:12px; color:var(--muted); margin-top:6px; }
+.progressWrap{margin:18px 0 10px;}
+.bar{height:10px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; border:1px solid var(--border);}
+.bar>div{height:100%; width:0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .6s ease; }
+.controls{ display:grid; grid-template-columns: 1fr auto auto auto; gap:10px; margin-top:16px; }
+input[type=date]{
+  background: rgba(255,255,255,.1); border:1px solid var(--border);
+  border-radius:14px; padding:12px 14px; color:var(--text);
+}
+button{
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  color:#111; font-weight:800; border:none; border-radius:14px; padding:12px 14px; cursor:pointer;
+}
+.ghost{background: transparent; color:var(--text); border:1px solid var(--border);}
+.themes{ display:flex; gap:8px; margin-top:10px; justify-content:center; }
+.themeBtn{ width:28px; height:28px; border-radius:999px; border:1px solid var(--border); cursor:pointer; }
+.hint{text-align:center; color:var(--muted); font-size:12px; margin-top:8px;}
+.footer{margin-top:12px; text-align:center; color:var(--muted); font-size:12px;}
+</style>
+</head>
+<body>
+<div class="glass" id="app" data-theme="navy">
+<div class="top">
+  <h1 class="title">퇴직 D-Day ✨</h1>
+  <span class="chip" id="pillText">목표일 2028-12-31</span>
+</div>
+<div class="sub">정년까지 남은 시간을 감성적으로 보여줘요.</div>
+<div class="big" id="headline">D-0</div>
+<div class="grid">
+  <div class="unit"><div class="num" id="days">0</div><div class="lbl">일</div></div>
+  <div class="unit"><div class="num" id="hours">0</div><div class="lbl">시간</div></div>
+  <div class="unit"><div class="num" id="mins">0</div><div class="lbl">분</div></div>
+  <div class="unit"><div class="num" id="secs">0</div><div class="lbl">초</div></div>
+</div>
+<div class="progressWrap">
+  <div class="bar"><div id="barInner"></div></div>
+  <div class="hint" id="pctText">남은 시간 100%</div>
+</div>
+<div class="controls">
+  <input type="date" id="dateInput" value="2028-12-31">
+  <button id="saveBtn">저장</button>
+  <button class="ghost" id="shareBtn">공유</button>
+  <button class="ghost" id="installBtn">+홈</button>
+</div>
+<div class="themes">
+  <button class="themeBtn" data-set="navy" style="background:#6c8bff;"></button>
+  <button class="themeBtn" data-set="blossom" style="background:#ff7cc8;"></button>
+  <button class="themeBtn" data-set="sunset" style="background:#ff9966;"></button>
+</div>
+<div class="footer">메뉴(⋮) → 홈 화면에 추가 ▶ 앱처럼 사용 가능</div>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+}
+const KEY='dday_target_date',THEME_KEY='dday_theme';
+const dateInput=document.getElementById('dateInput'),pillText=document.getElementById('pillText');
+const barInner=document.getElementById('barInner'),pctText=document.getElementById('pctText'),app=document.getElementById('app');
+let startBase=new Date(),target=new Date(dateInput.value+'T00:00:00+09:00');
+const saved=localStorage.getItem(KEY);if(saved)dateInput.value=saved; pillText.textContent='목표일 '+dateInput.value;
+const savedTheme=localStorage.getItem(THEME_KEY)||'navy'; app.setAttribute('data-theme',savedTheme);
+function update(){
+  const now=new Date(),diff=target-now,sec=Math.floor(diff/1000);
+  const days=Math.floor(sec/86400),hours=Math.floor((sec%86400)/3600),mins=Math.floor((sec%3600)/60),secs=Math.max(0,sec%60);
+  document.getElementById('days').textContent=Math.max(0,days);
+  document.getElementById('hours').textContent=Math.max(0,hours);
+  document.getElementById('mins').textContent=Math.max(0,mins);
+  document.getElementById('secs').textContent=Math.max(0,secs);
+  document.getElementById('headline').textContent=(diff>=0?'D-'+Math.max(0,days):'D+'+Math.abs(days));
+  const total=Math.max(1,target-startBase),left=Math.max(0,target-now),pct=Math.max(0,Math.min(100,Math.round(left/total*100)));
+  barInner.style.width=pct+'%'; pctText.textContent='남은 시간 '+pct+'%';
+  if(left<=0)pctText.textContent='오늘이 그날! 🎉';
+}
+setInterval(update,1000);update();
+function persist(){
+  localStorage.setItem(KEY,dateInput.value);
+  pillText.textContent='목표일 '+dateInput.value;
+  startBase=new Date(); target=new Date(dateInput.value+'T00:00:00+09:00'); update();
+}
+document.getElementById('saveBtn').addEventListener('click',persist);
+dateInput.addEventListener('change',persist);
+document.querySelectorAll('.themeBtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{const t=btn.dataset.set;app.setAttribute('data-theme',t);localStorage.setItem(THEME_KEY,t);});
+});
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const text=document.getElementById('headline').textContent+' (목표일 '+dateInput.value+')';
+  if(navigator.share){try{await navigator.share({title:'퇴직 D-Day',text});}catch(e){}}
+  else{navigator.clipboard?.writeText(text);alert('복사됨:\n'+text);}
+});
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;});
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;}
+  else{alert('브라우저 메뉴(⋮)에서 홈 화면에 추가를 눌러 설치하세요.');}
+});
+</script>
+</body>
+</html>
